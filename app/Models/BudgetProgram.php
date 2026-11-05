@@ -226,11 +226,23 @@ class BudgetProgram extends Model
     {
         $date = $date ?? now();
 
-        return $this->schedules()
+        $matches = $this->schedules()
             ->whereNotNull('estimated_date')
             ->whereYear('estimated_date', $date->year)
             ->whereMonth('estimated_date', $date->month)
-            ->first();
+            ->orderBy('termin')
+            ->get();
+
+        if ($matches->isEmpty()) {
+            return null;
+        }
+
+        // Bisa ada lebih dari satu termin yang memang sengaja dijadwalkan di bulan yang
+        // sama (pencairan ganda sebulan) -- utamakan yang masih ada sisa plafon, supaya
+        // termin lain yang kebetulan sudah habis duluan tidak mengunci termin yang masih
+        // available di bulan yang sama. Kalau semuanya sudah habis, tetap kembalikan yang
+        // pertama supaya pesan error-nya tetap jelas (bukan "termin tidak ditemukan").
+        return $matches->first(fn($s) => $this->scheduleRemainingCapacity($s) > 0) ?? $matches->first();
     }
 
     // Sisa plafon termin itu (nominal termin dikurangi total SEMUA pengajuan aktif yang
