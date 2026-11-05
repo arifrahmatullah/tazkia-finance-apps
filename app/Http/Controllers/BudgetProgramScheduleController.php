@@ -90,9 +90,9 @@ class BudgetProgramScheduleController extends Controller
                     ->get()
                     ->sum(fn($p) => (float) $p->total_amount);
 
-                $maxProgramTotal = (float) $program->budgetAllocation->amount - $otherProgramsTotal;
+                $maxProgramTotal = round((float) $program->budgetAllocation->amount - $otherProgramsTotal);
 
-                if ($requiredTotal > $maxProgramTotal) {
+                if (round($requiredTotal) > $maxProgramTotal) {
                     $sisaAlokasi = number_format(max($maxProgramTotal - $otherTotal, 0), 0, ',', '.');
                     return response()->json([
                         'success' => false,
@@ -113,7 +113,7 @@ class BudgetProgramScheduleController extends Controller
                     ->whereNotIn('status', FundRequest::VOID_STATUSES)
                     ->sum('amount');
 
-                if ($requiredTotal < $usedTotal) {
+                if (round($requiredTotal) < round($usedTotal)) {
                     $minTotal = number_format($usedTotal, 0, ',', '.');
                     return response()->json([
                         'success' => false,
