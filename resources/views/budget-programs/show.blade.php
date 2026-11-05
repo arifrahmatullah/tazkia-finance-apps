@@ -287,6 +287,7 @@
                             $voidFrs   = $sch->fundRequests->filter(fn($fr) => $fr->isVoid())->sortByDesc('created_at')->values();
                             $ceilingTermin = $sch->amount !== null ? (float) $sch->amount : $budgetProgram->nominal_per_termin;
                             $usedTermin    = (float) $activeFrs->sum('amount');
+                            $sisaTermin    = max($ceilingTermin - $usedTermin, 0);
                         @endphp
                         @if($activeFrs->isNotEmpty())
                             <div class="flex flex-col gap-1">
@@ -300,10 +301,14 @@
                                 @endforeach
                                 <span class="text-[10px] {{ $usedTermin >= $ceilingTermin ? 'text-red-500 font-semibold' : 'text-slate-400' }}">
                                     Terpakai Rp {{ number_format($usedTermin, 0, ',', '.') }} dari Rp {{ number_format($ceilingTermin, 0, ',', '.') }}
+                                    — sisa Rp {{ number_format($sisaTermin, 0, ',', '.') }}
                                 </span>
                             </div>
                         @else
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-400">Tersedia</span>
+                            <div class="flex flex-col gap-1">
+                                <span class="inline-flex w-fit px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-400">Tersedia</span>
+                                <span class="text-[10px] text-slate-400">Sisa Rp {{ number_format($sisaTermin, 0, ',', '.') }}</span>
+                            </div>
                         @endif
                         @if($voidFrs->isNotEmpty())
                             <button type="button" onclick="document.getElementById('hist-{{ $sch->id }}').classList.toggle('hidden')"
