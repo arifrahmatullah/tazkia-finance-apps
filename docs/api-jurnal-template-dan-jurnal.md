@@ -136,7 +136,7 @@ Daftar semua template jurnal beserta baris-barisnya.
 **Contoh request:**
 
 ```bash
-curl -s "https://finance.tazkia.ac.id/api/journal-templates?organization_code=TZK&category=SPP" \
+curl -s "https://dev.finance.tazkia.ac.id/api/journal-templates?organization_code=TZK&category=SPP" \
   -H "X-API-Key: ${EXTERNAL_API_KEY}"
 ```
 
@@ -210,7 +210,7 @@ Detail satu template jurnal berdasarkan UUID.
 **Contoh request:**
 
 ```bash
-curl -s "https://finance.tazkia.ac.id/api/journal-templates/0199f2c1-2b1a-7000-9c40-1a2b3c4d5e6f" \
+curl -s "https://dev.finance.tazkia.ac.id/api/journal-templates/0199f2c1-2b1a-7000-9c40-1a2b3c4d5e6f" \
   -H "X-API-Key: ${EXTERNAL_API_KEY}"
 ```
 
@@ -267,7 +267,7 @@ X-API-Key: <EXTERNAL_API_KEY>
 **Contoh request** (2 baris: debit Bank, kredit Pendapatan SPP, masing-masing Rp 2.500.000):
 
 ```bash
-curl -s -X POST "https://finance.tazkia.ac.id/api/journal-entries" \
+curl -s -X POST "https://dev.finance.tazkia.ac.id/api/journal-entries" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: ${EXTERNAL_API_KEY}" \
   -d '{
