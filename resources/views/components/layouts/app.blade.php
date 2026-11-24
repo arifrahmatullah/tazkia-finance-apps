@@ -412,6 +412,10 @@
             $laporanWaitingCountFinance = \App\Models\FundReport::where('status', 'waiting')
                 ->whereHas('fundRequest', fn($q) => $q->when($financeOrgIds !== null, fn($sq) => $sq->whereIn('organization_id', $financeOrgIds)))
                 ->count();
+            // Pengembalian dana yang sudah dibayar pengaju, menunggu dikonfirmasi Keuangan (untuk badge sidebar)
+            $pengembalianWaitingCount = \App\Models\FundRefund::where('status', 'waiting')
+                ->whereHas('fundRequest', fn($q) => $q->when($financeOrgIds !== null, fn($sq) => $sq->whereIn('organization_id', $financeOrgIds)))
+                ->count();
             // Program pembayaran yang dananya sudah cair tapi belum dicek Keuangan (untuk badge sidebar)
             $pembayaranUncheckedCount = \App\Models\BudgetProgram::where('type', 'pembayaran')
                 ->whereNull('payment_verified_at')
@@ -458,7 +462,12 @@
                 </a>
                 <a href="{{ route('finance.pengembalian') }}"
                    class="nav-subitem flex items-center gap-2 py-[7px] px-4 pl-[46px] mx-2.5 rounded-lg no-underline text-[0.8rem] transition-all
-                          {{ request()->routeIs('finance.pengembalian*') ? 'active text-blue-300' : 'text-slate-400/80 hover:bg-white/5 hover:text-white' }}">Pengembalian Dana</a>
+                          {{ request()->routeIs('finance.pengembalian*') ? 'active text-blue-300' : 'text-slate-400/80 hover:bg-white/5 hover:text-white' }}">
+                    Pengembalian Dana
+                    @if($pengembalianWaitingCount > 0)
+                    <span class="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">{{ $pengembalianWaitingCount }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('finance.verifikasi-pembayaran') }}"
                    class="nav-subitem flex items-center gap-2 py-[7px] px-4 pl-[46px] mx-2.5 rounded-lg no-underline text-[0.8rem] transition-all
                           {{ request()->routeIs('finance.verifikasi-pembayaran*') ? 'active text-blue-300' : 'text-slate-400/80 hover:bg-white/5 hover:text-white' }}">
