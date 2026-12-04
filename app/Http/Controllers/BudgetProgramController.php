@@ -433,7 +433,9 @@ class BudgetProgramController extends Controller
                 ->with('success', 'Periode perencanaan sudah lewat. Perubahan disimpan sebagai permintaan dan menunggu approval Keuangan.');
         }
 
-        \DB::transaction(function () use ($budgetProgram, $payload) {
+        $frequencyChanged = (int) $budgetProgram->frequency !== $payload['frequency'];
+
+        \DB::transaction(function () use ($budgetProgram, $payload, $frequencyChanged) {
             $budgetProgram->update($payload);
 
             // regenerateSchedules() dulu (tambah/hapus termin sesuai frekuensi baru, cascade
@@ -444,6 +446,12 @@ class BudgetProgramController extends Controller
             $budgetProgram->load('details.termins');
             foreach ($budgetProgram->details as $detail) {
                 $detail->syncQuantityFromTermins();
+            }
+
+            // Nominal termin ikut dihitung ulang dari rincian -- cuma kalau frekuensi berubah,
+            // supaya edit nama/keterangan saja tidak mereset nominal yang sudah dipindah antar termin.
+            if ($frequencyChanged) {
+                $budgetProgram->syncScheduleAmountsFromDetails();
             }
         });
 

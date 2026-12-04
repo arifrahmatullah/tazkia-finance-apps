@@ -120,7 +120,6 @@ class BudgetProgramChangeService
     {
         $program = $request->budgetProgram;
         $payload = $request->payload ?? [];
-        $oldNominalPerTermin = $program->nominal_per_termin;
 
         match ($request->action) {
             'update_info' => $this->applyUpdateInfo($program, $payload),
@@ -133,21 +132,23 @@ class BudgetProgramChangeService
         };
 
         if (in_array($request->action, ['add_detail', 'update_detail', 'delete_detail'])) {
-            $program->syncScheduleAmountsAfterTotalChange($oldNominalPerTermin);
+            $program->syncScheduleAmountsFromDetails();
         }
     }
 
     private function applyUpdateInfo(BudgetProgram $program, array $payload): void
     {
+        $oldFrequency = (int) $program->frequency;
         $program->update($payload);
 
-        if (array_key_exists('frequency', $payload)) {
+        if (array_key_exists('frequency', $payload) && (int) $payload['frequency'] !== $oldFrequency) {
             $program = $program->refresh();
             $program->regenerateSchedules();
             $program->load('details.termins');
             foreach ($program->details as $detail) {
                 $detail->syncQuantityFromTermins();
             }
+            $program->syncScheduleAmountsFromDetails();
         }
     }
 

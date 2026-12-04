@@ -67,12 +67,11 @@ class BudgetProgramDetailController extends Controller
                 ->with('success', 'Periode perencanaan sudah lewat. Rincian baru menunggu approval Keuangan.');
         }
 
-        $oldNominalPerTermin = $program->nominal_per_termin;
         $detail = BudgetProgramDetail::create(array_merge($payload, ['quantity' => $effectiveQty]));
         if (!$isDefaultSelection) {
             $detail->termins()->sync($selectedTerminIds);
         }
-        $program->syncScheduleAmountsAfterTotalChange($oldNominalPerTermin);
+        $program->syncScheduleAmountsFromDetails();
 
         return redirect()
             ->route('budget-programs.show', $program)
@@ -184,10 +183,9 @@ class BudgetProgramDetailController extends Controller
                 ->with('success', 'Periode perencanaan sudah lewat. Perubahan menunggu approval Keuangan.');
         }
 
-        $oldNominalPerTermin = $program->nominal_per_termin;
         $budgetProgramDetail->update(array_merge($payload, ['quantity' => $effectiveQty]));
         $budgetProgramDetail->termins()->sync($isDefaultSelection ? [] : $selectedTerminIds);
-        $program->syncScheduleAmountsAfterTotalChange($oldNominalPerTermin);
+        $program->syncScheduleAmountsFromDetails();
 
         return redirect()
             ->route('budget-programs.show', $program)
@@ -213,9 +211,8 @@ class BudgetProgramDetailController extends Controller
                 ->with('success', 'Periode perencanaan sudah lewat. Penghapusan menunggu approval Keuangan.');
         }
 
-        $oldNominalPerTermin = $program->nominal_per_termin;
         $budgetProgramDetail->delete();
-        $program->syncScheduleAmountsAfterTotalChange($oldNominalPerTermin);
+        $program->syncScheduleAmountsFromDetails();
 
         return redirect()
             ->route('budget-programs.show', $program)

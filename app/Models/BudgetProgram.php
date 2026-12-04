@@ -194,28 +194,46 @@ class BudgetProgram extends Model
         return (float) $this->details->filter(fn($d) => $d->termins->isEmpty())->sum('unit_price');
     }
 
-    // Kalau nominal rincian berubah (nominal_per_termin ikut berubah), sinkronkan nominal
-    // termin di Estimasi Jadwal yang MASIH default (sama dengan nominal_per_termin LAMA,
-    // belum pernah di-custom manual satu-satu) ke nilai yang baru. Termin yang nilainya
-    // sudah beda dari nominal lama dianggap sudah sengaja di-custom staf Keuangan --
-    // dibiarkan, tidak ditimpa. Termin yang sudah "diambil" pengajuan dana yang masih aktif
-    // (belum ditolak/dibatalkan) juga dibiarkan, supaya tidak diam-diam mengubah nominal
-    // yang sudah diajukan/disetujui.
-    public function syncScheduleAmountsAfterTotalChange(float $oldNominalPerTermin): void
+    // Nominal termin menurut rinciannya: jumlah unit_price semua rincian yang berlaku di
+    // termin ini (rincian default berlaku di semua termin, rincian custom cuma di termin yang
+    // dicentang), pakai breakdown per rincian (detailOverrides) kalau termin ini punya.
+    public function scheduleAmountFromDetails(BudgetProgramSchedule $schedule): float
     {
-        $newNominalPerTermin = $this->nominal_per_termin;
-        if (abs($newNominalPerTermin - $oldNominalPerTermin) < 0.01) {
-            return;
-        }
+        return round((float) $this->details
+            ->filter(fn($d) => $d->appliesToSchedule($schedule))
+            ->sum(function ($d) use ($schedule) {
+                $override = $schedule->detailOverrides->firstWhere('budget_program_detail_id', $d->id);
+                return $override ? (float) $override->unit_price : (float) $d->unit_price;
+            }), 2);
+    }
 
-        $this->schedules()->with(['fundRequests', 'detailOverrides'])->get()->each(function ($sch) use ($oldNominalPerTermin, $newNominalPerTermin) {
-            $isStillDefault = $sch->amount === null || abs((float) $sch->amount - $oldNominalPerTermin) < 0.01;
-            $isTaken = $sch->fundRequests->contains(fn($fr) => !$fr->isVoid());
-            $hasDetailOverride = $sch->detailOverrides->isNotEmpty();
+    // Dipanggil tiap rincian ditambah/diubah/dihapus atau frekuensi berubah: hitung ulang
+    // nominal SETIAP termin dari rinciannya (lihat scheduleAmountFromDetails()).
+    //
+    // Dulu cuma termin yang nominalnya persis sama dengan rata-rata lama (total ÷ frekuensi)
+    // yang ikut diupdate, sisanya dianggap "sudah di-custom". Tebakan itu gagal begitu ada
+    // rincian custom-termin atau abis Edit Termin (yang menggeser unit_price rincian tapi
+    // mengunci termin lain di nilai lama) -- termin jadi nyangkut di nominal basi (mis. Rp 15
+    // juta per termin padahal rinciannya Rp 1 juta). Sekarang rincian yang jadi patokan.
+    //
+    // Satu-satunya pengecualian: termin yang sudah dipakai pengajuan dana aktif tidak boleh
+    // turun di bawah nominal yang sudah diajukan -- termin itu dibiarkan apa adanya.
+    public function syncScheduleAmountsFromDetails(): void
+    {
+        $this->load('details.termins');
 
-            if ($isStillDefault && !$isTaken && !$hasDetailOverride) {
-                $sch->update(['amount' => $newNominalPerTermin]);
+        $this->schedules()->with(['fundRequests', 'detailOverrides'])->get()->each(function ($sch) {
+            $newAmount = $this->scheduleAmountFromDetails($sch);
+            if ($sch->amount !== null && abs((float) $sch->amount - $newAmount) < 0.01) {
+                return;
             }
+
+            $used = (float) $sch->fundRequests->filter(fn($fr) => !$fr->isVoid())->sum('amount');
+            if (round($newAmount, 2) < round($used, 2)) {
+                return;
+            }
+
+            $sch->update(['amount' => $newAmount]);
         });
     }
 
