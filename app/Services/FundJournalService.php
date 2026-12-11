@@ -204,7 +204,7 @@ class FundJournalService
     //   - Sisi Yayasan      : Dr akun lawan Yayasan (yayasan_debit)   / Cr rekening sumber Yayasan (yayasan_source)
     // Dua source_type berbeda dipakai (meski source_id sama) supaya existingEntry() bisa
     // menemukan masing-masing entry secara independen kalau approve() dipanggil ulang.
-    public function postCashTopupApproval(CashTopupRequest $topup, User $user): array
+    public function postCashTopupApproval(CashTopupRequest $topup, User $user, ?string $entryDate = null): array
     {
         // load() (bukan loadMissing()) karena caller baru saja update() kolom yayasan_source_account_id
         // / yayasan_debit_account_id di instance yang sama -- loadMissing() akan melewatkan relasi yang
@@ -225,6 +225,7 @@ class FundJournalService
                 $topup->targetAccount,
                 $topup->sourceCreditAccount,
                 $amount,
+                $entryDate,
             );
         }
 
@@ -239,6 +240,7 @@ class FundJournalService
                 $topup->yayasanDebitAccount,
                 $topup->yayasanSourceAccount,
                 $amount,
+                $entryDate,
             );
         }
 
@@ -333,9 +335,10 @@ class FundJournalService
         Account $debitAccount,
         Account $creditAccount,
         float $amount,
+        ?string $entryDate = null,
     ): JournalEntry {
-        return DB::transaction(function () use ($organizationId, $user, $sourceType, $sourceId, $description, $debitAccount, $creditAccount, $amount) {
-            $date = now()->toDateString();
+        return DB::transaction(function () use ($organizationId, $user, $sourceType, $sourceId, $description, $debitAccount, $creditAccount, $amount, $entryDate) {
+            $date = $entryDate ?? now()->toDateString();
 
             $entry = JournalEntry::create([
                 'organization_id' => $organizationId,

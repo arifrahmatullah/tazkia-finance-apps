@@ -230,6 +230,7 @@ class CashTopupRequestController extends Controller
             'target_account_id'         => 'required|exists:accounts,id',
             'source_credit_account_id'  => 'nullable|exists:accounts,id|different:target_account_id',
             'amount'                    => 'required|numeric|min:1',
+            'transaction_date'          => 'required|date|before_or_equal:today',
             'notes'                     => 'nullable|string|max:1000',
             'yayasan_source_account_id' => 'required|exists:accounts,id',
             'yayasan_debit_account_id'  => 'required|exists:accounts,id|different:yayasan_source_account_id',
@@ -269,7 +270,7 @@ class CashTopupRequestController extends Controller
         $proof = $request->file('proof');
 
         $topup = DB::transaction(function () use ($data, $organization, $targetAccount, $creditAccount, $sourceAccount, $debitAccount, $employee, $user, $amount, $proof) {
-            $date = now()->toDateString();
+            $date = $data['transaction_date'];
 
             $topup = CashTopupRequest::create([
                 'requesting_organization_id' => $organization->id,
@@ -279,6 +280,7 @@ class CashTopupRequestController extends Controller
                 'requested_by'               => $employee->id,
                 'reference'                  => CashTopupRequest::generateReference($organization->id, $date),
                 'amount'                     => $amount,
+                'transaction_date'           => $date,
                 'notes'                      => $data['notes'] ?? null,
                 'status'                     => 'approved',
                 'reviewed_by'                => $user->id,
@@ -293,7 +295,7 @@ class CashTopupRequestController extends Controller
             return $topup;
         });
 
-        [$childEntry, $yayasanEntry, $warning] = $this->journal->postCashTopupApproval($topup, $user);
+        [$childEntry, $yayasanEntry, $warning] = $this->journal->postCashTopupApproval($topup, $user, $data['transaction_date']);
 
         $this->financeUsersFor($organization->id)
             ->each(fn($recipient) => $recipient->notify(new CashTopupRequestDirectFunded($topup)));

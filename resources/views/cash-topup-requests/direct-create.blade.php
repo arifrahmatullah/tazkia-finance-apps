@@ -105,6 +105,13 @@
                     <input type="hidden" name="amount" id="amount-input" value="{{ old('amount') }}">
                 </div>
             </div>
+            <div id="tour-transaction-date">
+                <label class="text-xs font-semibold text-slate-600 block mb-1.5">Tanggal Transfer <span class="text-red-500">*</span></label>
+                <input type="date" name="transaction_date" required max="{{ now()->toDateString() }}"
+                    value="{{ old('transaction_date', now()->toDateString()) }}"
+                    class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-colors">
+                <p class="text-[11px] text-slate-400 mt-1">Kalau baru input sekarang tapi transfernya sudah terjadi beberapa hari lalu, pilih tanggal transfer yang sebenarnya di rekening.</p>
+            </div>
         </div>
 
         <div class="mt-4">
@@ -246,6 +253,7 @@ document.getElementById('organization-select').addEventListener('change', functi
         { title: 'Rekening Tujuan', body: 'Rekening bank milik organisasi tujuan yang akan bertambah saldonya.', targetId: 'tour-target-account' },
         { title: 'Akun Lawan (sisi Kampus/STMIK)', body: 'Biasanya terisi otomatis dari akun Hutang Antar Entitas yang sudah ada. Kalau tidak ketemu otomatis, pilih manual akun kewajiban yang sesuai.', targetId: 'tour-contra-account' },
         { title: 'Jumlah Saldo', body: 'Nominal yang mau diisikan ke rekening tujuan.', targetId: 'tour-amount' },
+        { title: 'Tanggal Transfer', body: 'Default-nya hari ini, tapi bisa dipilih mundur kalau transfernya sudah terjadi sebelumnya dan baru sekarang dicatat -- jurnal akan diposting sesuai tanggal ini.', targetId: 'tour-transaction-date' },
         { title: 'Sisi Yayasan', body: 'Pilih rekening sumber dana Yayasan (uang beneran keluar dari sini) dan akun lawan Yayasan (mis. "Piutang ke [organisasi tujuan]").', targetId: 'tour-yayasan' },
         { title: 'Bukti Transfer', body: 'Wajib unggah bukti transfer sebagai dokumentasi bahwa dana benar-benar sudah dikirim.', targetId: 'tour-proof' },
         { title: 'Isi Saldo Sekarang', body: 'Klik ini untuk langsung memproses -- tidak ada langkah approval tambahan setelah ini, jadi pastikan semua data sudah benar sebelum submit.', targetId: 'tour-submit' },

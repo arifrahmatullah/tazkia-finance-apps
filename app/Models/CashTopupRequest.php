@@ -18,15 +18,16 @@ class CashTopupRequest extends Model
 
     protected $fillable = [
         'requesting_organization_id', 'origin', 'target_account_id', 'source_credit_account_id',
-        'requested_by', 'reference', 'amount', 'notes', 'status',
+        'requested_by', 'reference', 'amount', 'transaction_date', 'notes', 'status',
         'reviewed_by', 'reviewed_at', 'review_notes',
         'yayasan_source_account_id', 'yayasan_debit_account_id',
         'proof_path', 'proof_name',
     ];
 
     protected $casts = [
-        'amount'      => 'decimal:2',
-        'reviewed_at' => 'datetime',
+        'amount'           => 'decimal:2',
+        'transaction_date' => 'date',
+        'reviewed_at'      => 'datetime',
     ];
 
     public function requestingOrganization()
