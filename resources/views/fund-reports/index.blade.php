@@ -35,11 +35,20 @@
                     <span style="font-weight:700; color:#0f172a;">Rp {{ number_format($fr->amount, 0, ',', '.') }}</span>
                 </div>
             </div>
-            <a href="{{ route('fund-reports.create', ['fund_request' => $fr->id]) }}"
-               style="display:inline-flex; align-items:center; gap:7px; padding:9px 20px; border-radius:9px; font-size:0.82rem; font-weight:700; color:#fff; text-decoration:none; white-space:nowrap; background:linear-gradient(135deg,#d97706,#f59e0b); box-shadow:0 2px 8px rgba(217,119,6,0.3);">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Buat Laporan
-            </a>
+            <div style="display:flex; gap:8px; align-items:center; flex-shrink:0; flex-wrap:wrap;">
+                {{-- Detail pengajuan (rincian, lampiran, bukti cair) -- daftar ini cuma berisi
+                     pengajuan milik user sendiri, jadi selalu boleh dibuka. --}}
+                <a href="{{ route('fund-requests.show', $fr) }}"
+                   style="display:inline-flex; align-items:center; gap:7px; padding:9px 16px; border-radius:9px; font-size:0.82rem; font-weight:600; color:#92400e; text-decoration:none; white-space:nowrap; background:#fff; border:1px solid #fcd34d;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    Lihat Detail
+                </a>
+                <a href="{{ route('fund-reports.create', ['fund_request' => $fr->id]) }}"
+                   style="display:inline-flex; align-items:center; gap:7px; padding:9px 20px; border-radius:9px; font-size:0.82rem; font-weight:700; color:#fff; text-decoration:none; white-space:nowrap; background:linear-gradient(135deg,#d97706,#f59e0b); box-shadow:0 2px 8px rgba(217,119,6,0.3);">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Buat Laporan
+                </a>
+            </div>
         </div>
         @endforeach
     </div>
